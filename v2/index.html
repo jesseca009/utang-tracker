@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="utang-v2-layout" content="responsive-sell-compact-2026-11-30" />
+  <meta name="utang-v2-layout" content="responsive-sell-unit-2026-12-01" />
   <meta name="theme-color" id="themeColor" content="#F4F3EF" />
   <title>Utang Tracker</title>
   <script>
@@ -380,7 +380,8 @@
       display: flex;
       align-items: baseline;
       justify-content: flex-end;
-      flex: 0 0 auto;
+      flex: 0 1 auto;
+      max-width: 48%;
       gap: 8px;
       margin-top: 0;
     }
@@ -389,7 +390,15 @@
       font-weight: 700;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+      white-space: normal;
+      text-align: right;
+      line-height: 1.2;
+    }
+    .price-unit {
+      font-size: 11px;
+      font-weight: 550;
+      letter-spacing: 0;
+      color: var(--muted);
     }
     .price.no-price, .row-amt.no-price {
       color: var(--muted);
@@ -1477,6 +1486,7 @@
     let justCompletedOnboarding = false;
     let saving = false;
     let unlocked = false;
+    let hasUnitColumn = false;
 
     const $ = (id) => document.getElementById(id);
 
@@ -1582,16 +1592,95 @@
       return p != null && numOrNull(p.price) > 0;
     }
 
+    const UNIT_OPTIONS = ["piece","kilo","sack","pack","bottle","can","box","sachet","stick","kaha","pouch","bar","dozen","tie","roll","tank","bag","carton","set","tray","twin pack","pack (4 pcs)","pack (4 dozen)","pack (5 pcs)","pack (10 pcs)","tie (8 pcs)","tie (10 pcs)","case (24 pcs)","case (12 pcs)","half case (12 pcs)","half case (6 pcs)","5 pcs","saver pack (bag)"];
+    const UNIT_NAME_PATTERNS = [
+      [/(\s+per\s+kilo)$/i, "kilo"],
+      [/(\s+per\s+piece)$/i, "piece"],
+      [/(\s+per\s+stick)$/i, "stick"],
+      [/(\s+tank\s+refill)$/i, "tank"],
+      [/(\s+twin\s+pack)$/i, "twin pack"],
+      [/(\s+tie\s*\(\s*8\s*pcs\s*\))$/i, "tie (8 pcs)"],
+      [/(\s+tie\s*\(\s*10\s*pcs\s*\))$/i, "tie (10 pcs)"],
+      [/(\s+pack\s*\(\s*4\s*pcs\s*\))$/i, "pack (4 pcs)"],
+      [/(\s+pack\s*\(\s*4\s+dozen\s*\))$/i, "pack (4 dozen)"],
+      [/(\s+box\s*\(\s*21\s+packs\s*\))$/i, "box (21 packs)"],
+      [/(\s+5\s+pcs)$/i, "5 pcs"],
+      [/(\s+dozen)$/i, "dozen"],
+      [/(\s+sachet)$/i, "sachet"],
+      [/(\s+sack)$/i, "sack"],
+      [/(\s+kaha)$/i, "kaha"],
+      [/(\s+bottle)$/i, "bottle"],
+      [/(\s+pouch)$/i, "pouch"],
+      [/(\s+pack)$/i, "pack"],
+      [/(\s+bar)$/i, "bar"],
+      [/(\s+can)$/i, "can"],
+      [/(\s+box)$/i, "box"],
+      [/(\s+roll)$/i, "roll"],
+      [/(\s+carton)$/i, "carton"],
+      [/(\s+set)$/i, "set"],
+      [/(\s+bag)$/i, "bag"],
+      [/(\s+tie)$/i, "tie"]
+    ];
+    const UNIT_ALIASES = {
+      "per kilo": "kilo", "per kg": "kilo", "kg": "kilo", "kilo": "kilo",
+      "per piece": "piece", "pcs": "piece", "pc": "piece", "piece": "piece",
+      "per stick": "stick", "stick": "stick",
+      "tank refill": "tank", "tank": "tank"
+    };
+    function normalizeUnit(raw) {
+      if (raw == null) return "";
+      const s = String(raw).trim().toLowerCase().replace(/\s+/g, " ");
+      if (!s) return "";
+      return UNIT_ALIASES[s] || s;
+    }
+    function inferUnitFromName(name) {
+      const n = name || "";
+      for (const [re, unit] of UNIT_NAME_PATTERNS) {
+        if (re.test(n)) return unit;
+      }
+      return "piece";
+    }
+    function productUnit(p) {
+      const stored = p ? normalizeUnit(p.unit) : "";
+      if (stored) return stored;
+      return inferUnitFromName(p && p.name);
+    }
+    function displayName(name, unit) {
+      const u = unit || inferUnitFromName(name);
+      const n = name || "";
+      for (const [re, u2] of UNIT_NAME_PATTERNS) {
+        if (u2 === u && re.test(n)) return n.replace(re, "").trim();
+      }
+      return n;
+    }
+    function unitPriceLabel(price, unit) {
+      return peso(price) + " / " + (unit || "piece");
+    }
+    function receiptItemLabel(it) {
+      const unit = it.unit || inferUnitFromName(it.name);
+      const name = displayName(it.name, unit);
+      if (!unit || unit === "piece") return it.qty + " × " + name;
+      return it.qty + " " + unit + " · " + name;
+    }
+    function unitOptionsHtml(selected) {
+      const cur = normalizeUnit(selected) || "piece";
+      const opts = UNIT_OPTIONS.slice();
+      if (cur && !opts.includes(cur)) opts.push(cur);
+      return opts.map((u) => `<option value="${escapeHtml(u)}"></option>`).join("");
+    }
+
     function renderTile(p, nameHtml) {
       const qty = cart[p.id] || 0;
       const low = p.stock != null && p.stock <= 5;
       const cat = catById(productCategory(p));
       const priced = hasPrice(p);
       const attr = priced ? `data-add="${p.id}"` : `data-set-price="${p.id}"`;
-      const priceLabel = priced ? peso(p.price) : "No price";
+      const unit = productUnit(p);
+      const priceLabel = priced ? (peso(p.price) + ` <span class="price-unit">/ ${escapeHtml(unit)}</span>`) : "No price";
+      const label = nameHtml || escapeHtml(displayName(p.name, unit));
       return `<button class="tile${qty ? " in-cart" : ""}${cat ? " has-cat" : ""}" type="button" ${attr} style="${tileStyle(p)}">
         ${cat ? `<span class="cat-bar"></span>` : ""}
-        <div class="tile-name">${qty ? `<span class="qty-badge">${qty}</span>` : ""}${nameHtml || escapeHtml(p.name)}</div>
+        <div class="tile-name">${qty ? `<span class="qty-badge">${qty}</span>` : ""}${label}</div>
         <div class="tile-meta"><div class="price${priced ? "" : " no-price"}">${priceLabel}</div></div>
       </button>`;
     }
@@ -1760,6 +1849,8 @@
     }
 
     function mapProduct(row, soldMap) {
+      if (row && Object.prototype.hasOwnProperty.call(row, "unit")) hasUnitColumn = true;
+      const stored = row && Object.prototype.hasOwnProperty.call(row, "unit") ? normalizeUnit(row.unit) : "";
       return {
         id: row.id,
         name: row.name,
@@ -1768,6 +1859,7 @@
         markupPct: row.markup_pct == null ? null : Number(row.markup_pct),
         price: Number(row.price),
         stock: row.stock == null ? null : Number(row.stock),
+        unit: stored || inferUnitFromName(row.name),
         archived: !!row.archived,
         sold: soldMap[row.id] || 0
       };
@@ -1778,6 +1870,7 @@
         qty: Number(it.qty),
         price: Number(it.unit_price),
         productId: it.product_id,
+        unit: normalizeUnit(it.unit) || inferUnitFromName(it.name),
         unitCost: it.unit_cost == null ? null : Number(it.unit_cost)
       }));
       return {
@@ -1939,7 +2032,7 @@
         change: data && data.change != null ? Number(data.change) : change,
         customerId,
         receipt: data && data.receipt_number,
-        items: lines.map((l) => ({ name: l.name, qty: l.qty, price: l.price, productId: l.id, unitCost: l.cost == null ? null : l.cost }))
+        items: lines.map((l) => ({ name: l.name, qty: l.qty, price: l.price, productId: l.id, unit: productUnit(l), unitCost: l.cost == null ? null : l.cost }))
       };
       lastReceipt = rec;
       cart = {};
@@ -2194,6 +2287,8 @@
         markup: String(defaultMarkup),
         price: "",
         stock: "",
+        unit: inferUnitFromName(name || "") || "piece",
+        unitManual: false,
         priceManual: false,
         addToCart: !!addToCart,
         confirmDelete: false,
@@ -2211,6 +2306,8 @@
         markup: implied != null ? fmtPct(implied) : String(defaultMarkup),
         price: hasPrice(p) ? String(p.price) : "",
         stock: p.stock == null ? "" : String(p.stock),
+        unit: productUnit(p),
+        unitManual: !!(p.unit && normalizeUnit(p.unit)),
         priceManual: hasPrice(p),
         addToCart: false,
         confirmDelete: false,
@@ -2263,6 +2360,7 @@
         price,
         stock
       };
+      if (hasUnitColumn) payload.unit = normalizeUnit(itemDraft.unit) || inferUnitFromName(name) || "piece";
       saving = true;
       if ($("saveItem")) $("saveItem").disabled = true;
       let error;
@@ -2410,7 +2508,7 @@
           const swatch = cat ? `<span class="swatch" style="${catVars(cat)}"></span>` : "";
           return `<button class="row" type="button" data-edit-item="${p.id}">
             <div><div class="row-title">${swatch}${escapeHtml(p.name)}</div><div class="row-sub">${sub}</div></div>
-            <div class="row-amt${priced ? "" : " no-price"}">${priced ? peso(p.price) : "No price"}</div>
+            <div class="row-amt${priced ? "" : " no-price"}">${priced ? unitPriceLabel(p.price, productUnit(p)) : "No price"}</div>
           </button>`;
         }).join("") || `<div class="empty">${itemsFilter === "noprice" ? "Every item has a price" : "No matching items"}</div>`}</div>
         <button class="btn fab-add" type="button" id="addProductBtn">${withIcon("plus", "Add item")}</button>
@@ -2453,8 +2551,8 @@
       const linesHtml = empty
         ? `<div class="ticket-empty">Tap an item to start a sale</div>`
         : lines.map((l) => `<div class="ticket-line">
-            <div class="row-title">${escapeHtml(l.name)}</div>
-            <div class="row-sub">${peso(l.price)} each</div>
+            <div class="row-title">${escapeHtml(displayName(l.name, productUnit(l)))}</div>
+            <div class="row-sub">${unitPriceLabel(l.price, productUnit(l))}</div>
             <div class="stepper">
               <button type="button" data-qty="${l.id}:${l.qty - 1}" aria-label="Remove one">−</button>
               <div class="n">${l.qty}</div>
@@ -2490,7 +2588,7 @@
         <h2 class="sheet-title">${confirmClearCart ? "Clear cart?" : "Cart"}</h2>
         <p class="sheet-sub">${confirmClearCart ? "This removes all items from the cart." : (cartCount() + " " + (cartCount() === 1 ? "item" : "items"))}</p>
         ${lines.map((l) => `<div class="cart-line">
-          <div><div class="row-title">${escapeHtml(l.name)}</div><div class="row-sub">${peso(l.price)} each</div></div>
+          <div><div class="row-title">${escapeHtml(displayName(l.name, productUnit(l)))}</div><div class="row-sub">${unitPriceLabel(l.price, productUnit(l))}</div></div>
           <div class="stepper">
             <button type="button" data-qty="${l.id}:${l.qty - 1}">−</button>
             <div class="n">${l.qty}</div>
@@ -2572,7 +2670,7 @@
         <div class="receipt">
           <h3>${escapeHtml(STORE_NAME)}</h3>
           <div class="meta">${escapeHtml(method)}</div>
-          ${(r.items || []).map((it) => `<div class="line"><span>${it.qty} × ${escapeHtml(it.name)}</span><span>${peso(it.qty * it.price)}</span></div>`).join("")}
+          ${(r.items || []).map((it) => `<div class="line"><span>${escapeHtml(receiptItemLabel(it))}</span><span>${peso(it.qty * it.price)}</span></div>`).join("")}
           <div class="line sum"><span>Total</span><span>${peso(r.total)}</span></div>
           ${r.method === "cash" ? `<div class="line"><span>Received</span><span>${peso(r.tendered)}</span></div><div class="line"><span>Change</span><span>${peso(r.change)}</span></div>` : ""}
           ${r.method === "collect" && r.change ? `<div class="line"><span>Change</span><span>${peso(r.change)}</span></div>` : ""}
@@ -2677,7 +2775,11 @@
           <label class="field"><span>Cost</span><input id="itemCost" type="number" inputmode="decimal" placeholder="Optional" value="${escapeHtml(d.cost)}" /></label>
           <label class="field"><span>Markup %</span><input id="itemMarkup" type="number" inputmode="decimal" value="${escapeHtml(d.markup)}" /></label>
         </div>
-        <label class="field"><span>Price</span><input id="itemPrice" type="number" inputmode="decimal" value="${escapeHtml(d.price)}" /></label>
+        <div class="field-row">
+          <label class="field"><span>Price</span><input id="itemPrice" type="number" inputmode="decimal" value="${escapeHtml(d.price)}" /></label>
+          <label class="field"><span>Unit</span><input id="itemUnit" list="unitOptions" value="${escapeHtml(d.unit || "piece")}" placeholder="piece" autocomplete="off" /></label>
+          <datalist id="unitOptions">${unitOptionsHtml(d.unit || "piece")}</datalist>
+        </div>
         <label class="field"><span>Stock</span><input id="itemStock" type="number" inputmode="numeric" placeholder="Optional" value="${escapeHtml(d.stock)}" /></label>
         ${priceHint(d)}
         <button class="btn btn-primary" style="width:100%" type="button" id="saveItem" ${canSave ? "" : "disabled"}>Save</button>
@@ -2979,7 +3081,14 @@
         if (e.target.id === "setPriceCost" || e.target.id === "setPriceValue") { renderSheet(); restoreFocus(e.target.id); }
       }
       if (itemDraft) {
-        if (e.target.id === "itemName") itemDraft.name = e.target.value;
+        if (e.target.id === "itemName") {
+          itemDraft.name = e.target.value;
+          if (!itemDraft.unitManual) itemDraft.unit = inferUnitFromName(itemDraft.name);
+        }
+        if (e.target.id === "itemUnit") {
+          itemDraft.unit = e.target.value;
+          itemDraft.unitManual = true;
+        }
         if (e.target.id === "itemStock") itemDraft.stock = e.target.value;
         if (e.target.id === "itemCost") { itemDraft.cost = e.target.value; itemDraft.priceManual = false; }
         if (e.target.id === "itemMarkup") { itemDraft.markup = e.target.value; itemDraft.priceManual = false; }
