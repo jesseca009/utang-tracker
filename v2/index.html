@@ -400,9 +400,9 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(clamp(158px, 16vw, 190px), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
       justify-content: start;
-      gap: clamp(10px, 1.4vw, 16px);
+      gap: clamp(8px, 1.5vw, 14px);
     }
     .tile {
       position: relative;
@@ -410,15 +410,15 @@
       flex-direction: column;
       align-items: stretch;
       justify-content: flex-start;
-      justify-self: stretch;
-      gap: 6px;
+      justify-self: start;
+      gap: 4px;
       text-align: left;
       width: 100%;
-      max-width: 220px;
+      max-width: 150px;
       min-width: 0;
       min-height: 0;
-      aspect-ratio: 1 / 1;
-      padding: clamp(8px, 1vw, 12px);
+      aspect-ratio: 3 / 4;
+      padding: 7px 7px 8px;
       background: var(--paper);
       border: 0;
       border-radius: 14px;
@@ -451,7 +451,7 @@
     .tile-initial {
       align-items: center;
       justify-content: center;
-      font-size: clamp(26px, 1.4vw + 16px, 40px);
+      font-size: clamp(22px, 1.2vw + 14px, 32px);
       font-weight: 700;
       letter-spacing: -0.04em;
       color: var(--cat, var(--accent-fg));
@@ -461,7 +461,7 @@
       flex: 0 0 auto;
       min-width: 0;
       max-width: 100%;
-      font-size: clamp(14px, 0.4vw + 12px, 18px);
+      font-size: clamp(12px, 0.35vw + 11px, 15px);
       font-weight: 650;
       letter-spacing: -0.02em;
       line-height: 1.2;
@@ -482,11 +482,11 @@
     .price {
       display: block;
       max-width: 100%;
-      font-size: clamp(13px, 0.3vw + 11px, 16px);
+      font-size: clamp(11px, 0.2vw + 10px, 13px);
       font-weight: 700;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
-      white-space: normal;
+      white-space: nowrap;
       overflow-wrap: break-word;
       word-break: normal;
       text-align: left;
@@ -504,16 +504,16 @@
       top: 8px;
       left: 8px;
       z-index: 2;
-      min-width: 22px;
-      height: 22px;
-      padding: 0 5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       background: color-mix(in srgb, var(--paper) 90%, transparent);
       color: var(--muted);
-      font-size: 12px;
+      font-size: 10px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       line-height: 1;
