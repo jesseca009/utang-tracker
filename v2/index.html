@@ -171,11 +171,33 @@
     }
     .top-text { min-width: 0; flex: 1; }
     .store {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-size: 32px;
       font-weight: 700;
       letter-spacing: -0.045em;
       line-height: 1.05;
       margin: 0;
+    }
+    .store::before {
+      content: "";
+      width: 26px;
+      height: 26px;
+      flex: 0 0 auto;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23184A38'/%3E%3Crect x='1.2' y='1.2' width='29.6' height='29.6' rx='8' fill='none' stroke='%23C79A55' stroke-width='1.6'/%3E%3Cpath d='M11 23V9.2h6.2c2.7 0 4.4 1.5 4.4 3.7 0 1.6-.9 2.8-2.3 3.3L22.2 23h-2.7l-2.5-6.2H13.4V23H11zm2.4-8.2h3.4c1.3 0 2.1-.7 2.1-1.7s-.8-1.6-2.1-1.6h-3.4v3.3z' fill='%23F6E7C4'/%3E%3C/svg%3E");
+      background-size: contain;
+      filter: drop-shadow(0 0 7px rgba(199, 154, 85, 0.45));
+    }
+    .store-name {
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: #16382c;
+      text-shadow: 0 0 14px rgba(24, 74, 56, 0.16);
+    }
+    html[data-theme="dark"] .store-name {
+      color: #f4f1ea;
+      text-shadow: 0 0 14px rgba(224, 184, 114, 0.28);
     }
     .eyebrow {
       margin-top: 4px;
@@ -1638,7 +1660,7 @@
     <div class="top-row" id="topRow">
     <header class="top">
       <div class="top-text">
-        <h1 class="store" id="topTitle">Utang Tracker</h1>
+        <h1 class="store" id="topTitle"><span class="store-name" id="storeName">Utang Tracker</span></h1>
         <div class="eyebrow" id="topEyebrow">Today</div>
       </div>
       <button class="pill" id="topPill" type="button">Store</button>
@@ -2973,7 +2995,7 @@
         today: ["Summary", "Today"]
       };
       $("topEyebrow").textContent = titles[tab][0];
-      $("topTitle").textContent = titles[tab][1];
+      $("storeName").textContent = titles[tab][1];
       const st = todayStats();
       const pill = $("topPill");
       const showDrawer = tab === "sell" || tab === "utang";
