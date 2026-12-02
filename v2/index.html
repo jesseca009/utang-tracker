@@ -177,6 +177,72 @@
       line-height: 1.05;
       margin: 0;
     }
+    /* Name mockup only. Open with ?lit=1, ?lit=2, or ?lit=3. */
+    .store-name { display: inline; }
+    .store.lit-1 .store-name {
+      background-image:
+        linear-gradient(105deg, transparent 0%, transparent 42%, rgba(255, 236, 190, 0.95) 50%, transparent 58%, transparent 100%),
+        linear-gradient(100deg, #143d2e 0%, #1c6b48 46%, #c6a15a 100%);
+      background-size: 220% 100%, 100% 100%;
+      background-repeat: no-repeat;
+      background-position: 130% 0, 0 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35)) drop-shadow(0 0 10px rgba(24, 74, 56, 0.28));
+      animation: nameShimmer 2.4s ease 0.4s 1 forwards;
+    }
+    html[data-theme="dark"] .store.lit-1 .store-name {
+      background-image:
+        linear-gradient(105deg, transparent 0%, transparent 42%, rgba(255, 244, 214, 0.85) 50%, transparent 58%, transparent 100%),
+        linear-gradient(100deg, #d7f5e6 0%, #8fd9b4 48%, #e0b872 100%);
+      filter: drop-shadow(0 0 10px rgba(142, 214, 176, 0.38));
+    }
+    @keyframes nameShimmer {
+      to { background-position: -130% 0, 0 0; }
+    }
+    .store.lit-2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .store.lit-2::before {
+      content: "";
+      width: 26px;
+      height: 26px;
+      flex: 0 0 auto;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23184A38'/%3E%3Crect x='1.2' y='1.2' width='29.6' height='29.6' rx='8' fill='none' stroke='%23C79A55' stroke-width='1.6'/%3E%3Cpath d='M11 23V9.2h6.2c2.7 0 4.4 1.5 4.4 3.7 0 1.6-.9 2.8-2.3 3.3L22.2 23h-2.7l-2.5-6.2H13.4V23H11zm2.4-8.2h3.4c1.3 0 2.1-.7 2.1-1.7s-.8-1.6-2.1-1.6h-3.4v3.3z' fill='%23F6E7C4'/%3E%3C/svg%3E");
+      background-size: contain;
+      filter: drop-shadow(0 0 7px rgba(199, 154, 85, 0.45));
+    }
+    .store.lit-2 .store-name {
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: #16382c;
+      text-shadow: 0 0 14px rgba(24, 74, 56, 0.16);
+    }
+    html[data-theme="dark"] .store.lit-2 .store-name {
+      color: #f4f1ea;
+      text-shadow: 0 0 14px rgba(224, 184, 114, 0.28);
+    }
+    .store.lit-3 .store-name {
+      color: #184a38;
+      animation: nameBreath 3.8s ease-in-out infinite;
+    }
+    html[data-theme="dark"] .store.lit-3 .store-name {
+      color: #b7efd2;
+    }
+    @keyframes nameBreath {
+      0%, 100% { text-shadow: 0 0 6px rgba(24, 74, 56, 0.28), 0 0 16px rgba(46, 122, 86, 0.16); }
+      50% { text-shadow: 0 0 10px rgba(24, 74, 56, 0.5), 0 0 26px rgba(46, 122, 86, 0.34); }
+    }
+    html[data-theme="dark"] .store.lit-3 .store-name {
+      animation-name: nameBreathDark;
+    }
+    @keyframes nameBreathDark {
+      0%, 100% { text-shadow: 0 0 8px rgba(110, 201, 160, 0.28), 0 0 18px rgba(110, 201, 160, 0.14); }
+      50% { text-shadow: 0 0 12px rgba(142, 224, 184, 0.55), 0 0 28px rgba(110, 201, 160, 0.32); }
+    }
     .eyebrow {
       margin-top: 4px;
       font-size: 13px;
@@ -1638,7 +1704,7 @@
     <div class="top-row" id="topRow">
     <header class="top">
       <div class="top-text">
-        <h1 class="store" id="topTitle">Utang Tracker</h1>
+        <h1 class="store" id="topTitle"><span class="store-name" id="storeName">Utang Tracker</span></h1>
         <div class="eyebrow" id="topEyebrow">Today</div>
       </div>
       <button class="pill" id="topPill" type="button">Store</button>
@@ -2965,6 +3031,14 @@
         }).join("") || `<div class="empty">Sales will show up here after your first sale</div>`}</div>`;
     }
 
+    function applyLitName() {
+      const pick = new URLSearchParams(location.search).get("lit");
+      const which = pick === "2" || pick === "3" ? pick : "1";
+      const h = $("topTitle");
+      if (!h) return;
+      h.classList.remove("lit-1", "lit-2", "lit-3");
+      h.classList.add("lit-" + which);
+    }
     function render() {
       const titles = {
         sell: ["Today", STORE_NAME],
@@ -2973,7 +3047,8 @@
         today: ["Summary", "Today"]
       };
       $("topEyebrow").textContent = titles[tab][0];
-      $("topTitle").textContent = titles[tab][1];
+      applyLitName();
+      $("storeName").textContent = titles[tab][1];
       const st = todayStats();
       const pill = $("topPill");
       const showDrawer = tab === "sell" || tab === "utang";
@@ -4162,8 +4237,8 @@
       paymentsLedger = [];
       photosReady = true;
       isProAccount = true;
-      currentUser = { id: "demo-owner", user_metadata: { store_name: "Rita Store" } };
-      STORE_NAME = "Rita Store";
+      currentUser = { id: "demo-owner", user_metadata: { store_name: "Rita's Store" } };
+      STORE_NAME = "Rita's Store";
     }
     function startDemo() {
       seedDemo();
