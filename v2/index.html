@@ -400,9 +400,9 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(clamp(158px, 16vw, 190px), 1fr));
       justify-content: start;
-      gap: clamp(8px, 1.5vw, 14px);
+      gap: clamp(10px, 1.4vw, 16px);
     }
     .tile {
       position: relative;
@@ -410,15 +410,15 @@
       flex-direction: column;
       align-items: stretch;
       justify-content: flex-start;
-      justify-self: start;
-      gap: 4px;
+      justify-self: stretch;
+      gap: 6px;
       text-align: left;
       width: 100%;
-      max-width: 150px;
+      max-width: 220px;
       min-width: 0;
       min-height: 0;
       aspect-ratio: 1 / 1;
-      padding: 7px 7px 8px;
+      padding: clamp(8px, 1vw, 12px);
       background: var(--paper);
       border: 0;
       border-radius: 14px;
@@ -451,7 +451,7 @@
     .tile-initial {
       align-items: center;
       justify-content: center;
-      font-size: clamp(18px, 1.1vw + 12px, 28px);
+      font-size: clamp(26px, 1.4vw + 16px, 40px);
       font-weight: 700;
       letter-spacing: -0.04em;
       color: var(--cat, var(--accent-fg));
@@ -461,7 +461,7 @@
       flex: 0 0 auto;
       min-width: 0;
       max-width: 100%;
-      font-size: clamp(11px, 0.35vw + 10px, 14px);
+      font-size: clamp(14px, 0.4vw + 12px, 18px);
       font-weight: 650;
       letter-spacing: -0.02em;
       line-height: 1.2;
@@ -482,7 +482,7 @@
     .price {
       display: block;
       max-width: 100%;
-      font-size: clamp(10px, 0.25vw + 9.5px, 13px);
+      font-size: clamp(13px, 0.3vw + 11px, 16px);
       font-weight: 700;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
@@ -504,16 +504,16 @@
       top: 8px;
       left: 8px;
       z-index: 2;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 4px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       background: color-mix(in srgb, var(--paper) 90%, transparent);
       color: var(--muted);
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       line-height: 1;
@@ -4174,6 +4174,7 @@
         row("piattos", "Piattos", "snacks", 12, 8, 3, "piece"),
         row("tuna", "Century Tuna", "canned", 45, 32, 11, "can"),
         row("sardines", "Mega Sardines", "canned", 28, 20, 16, "can"),
+        row("sarsa", "Sarsa", "canned", 15, 10, 8, "bottle"),
         row("c2", "C2 230ml", "drinks", 18, 12, 9, "bottle"),
         row("lucky", "Lucky Me", "snacks", 15, 10, 24, "piece"),
         row("nescafe", "Nescafe", "drinks", 12, 8, 4, "sachet"),
@@ -4183,6 +4184,7 @@
       sales = [];
       paymentsLedger = [];
       photosReady = true;
+      photoUrls = { sardines: "img/coin20.png" };
       isProAccount = true;
       currentUser = { id: "demo-owner", user_metadata: { store_name: "Rita Store" } };
       STORE_NAME = "Rita Store";
