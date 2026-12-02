@@ -417,7 +417,7 @@
       max-width: 150px;
       min-width: 0;
       min-height: 0;
-      aspect-ratio: 1 / 1;
+      aspect-ratio: 3 / 4;
       padding: 7px 7px 8px;
       background: var(--paper);
       border: 0;
@@ -451,7 +451,7 @@
     .tile-initial {
       align-items: center;
       justify-content: center;
-      font-size: clamp(18px, 1.1vw + 12px, 28px);
+      font-size: clamp(22px, 1.2vw + 14px, 32px);
       font-weight: 700;
       letter-spacing: -0.04em;
       color: var(--cat, var(--accent-fg));
@@ -461,7 +461,7 @@
       flex: 0 0 auto;
       min-width: 0;
       max-width: 100%;
-      font-size: clamp(11px, 0.35vw + 10px, 14px);
+      font-size: clamp(12px, 0.35vw + 11px, 15px);
       font-weight: 650;
       letter-spacing: -0.02em;
       line-height: 1.2;
@@ -482,11 +482,11 @@
     .price {
       display: block;
       max-width: 100%;
-      font-size: clamp(10px, 0.25vw + 9.5px, 13px);
+      font-size: clamp(11px, 0.2vw + 10px, 13px);
       font-weight: 700;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
-      white-space: normal;
+      white-space: nowrap;
       overflow-wrap: break-word;
       word-break: normal;
       text-align: left;
@@ -4174,6 +4174,7 @@
         row("piattos", "Piattos", "snacks", 12, 8, 3, "piece"),
         row("tuna", "Century Tuna", "canned", 45, 32, 11, "can"),
         row("sardines", "Mega Sardines", "canned", 28, 20, 16, "can"),
+        row("sarsa", "Sarsa", "canned", 15, 10, 8, "bottle"),
         row("c2", "C2 230ml", "drinks", 18, 12, 9, "bottle"),
         row("lucky", "Lucky Me", "snacks", 15, 10, 24, "piece"),
         row("nescafe", "Nescafe", "drinks", 12, 8, 4, "sachet"),
@@ -4183,6 +4184,7 @@
       sales = [];
       paymentsLedger = [];
       photosReady = true;
+      photoUrls = { sardines: "img/coin20.png" };
       isProAccount = true;
       currentUser = { id: "demo-owner", user_metadata: { store_name: "Rita Store" } };
       STORE_NAME = "Rita Store";
