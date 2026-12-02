@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="utang-v2-layout" content="cash-drawer-photos-2026-12-02" />
+  <meta name="utang-v2-layout" content="tablet-cards-2026-12-02" />
   <meta name="theme-color" id="themeColor" content="#F4F3EF" />
   <link rel="icon" href="data:,">
   <title>Utang Tracker</title>
@@ -171,11 +171,33 @@
     }
     .top-text { min-width: 0; flex: 1; }
     .store {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-size: 32px;
       font-weight: 700;
       letter-spacing: -0.045em;
       line-height: 1.05;
       margin: 0;
+    }
+    .store::before {
+      content: "";
+      width: 26px;
+      height: 26px;
+      flex: 0 0 auto;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23184A38'/%3E%3Crect x='1.2' y='1.2' width='29.6' height='29.6' rx='8' fill='none' stroke='%23C79A55' stroke-width='1.6'/%3E%3Cpath d='M11 23V9.2h6.2c2.7 0 4.4 1.5 4.4 3.7 0 1.6-.9 2.8-2.3 3.3L22.2 23h-2.7l-2.5-6.2H13.4V23H11zm2.4-8.2h3.4c1.3 0 2.1-.7 2.1-1.7s-.8-1.6-2.1-1.6h-3.4v3.3z' fill='%23F6E7C4'/%3E%3C/svg%3E");
+      background-size: contain;
+      filter: drop-shadow(0 0 7px rgba(199, 154, 85, 0.45));
+    }
+    .store-name {
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: #16382c;
+      text-shadow: 0 0 14px rgba(24, 74, 56, 0.16);
+    }
+    html[data-theme="dark"] .store-name {
+      color: #f4f1ea;
+      text-shadow: 0 0 14px rgba(224, 184, 114, 0.28);
     }
     .eyebrow {
       margin-top: 4px;
@@ -208,27 +230,28 @@
     .pill.dw {
       height: auto;
       padding: 0;
-      margin-top: 2px;
-      gap: 9px;
+      margin-top: 0;
+      gap: clamp(8px, 0.5vw + 6px, 14px);
       background: none;
       box-shadow: none;
       border-radius: 0;
-      font-size: 22px;
       font-weight: 700;
       letter-spacing: -0.03em;
       align-items: center;
+      flex-shrink: 0;
     }
     .pill.dw:active { transform: scale(0.98); }
     .pill.dw .dw-ico {
-      width: 39px;
-      height: 34px;
+      width: clamp(39px, 31px + 1.9vw, 56px);
+      height: auto;
+      aspect-ratio: 39 / 34;
       overflow: visible;
       flex: 0 0 auto;
       filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.24));
     }
     .pill.dw .dw-txt { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.05; }
-    .pill.dw .amt { font-size: 22px; font-variant-numeric: tabular-nums; }
-    .pill.dw .dw-lbl { font-size: 11.5px; font-weight: 600; letter-spacing: 0; color: var(--muted); margin-top: 2px; }
+    .pill.dw .amt { font-size: clamp(22px, 16px + 1.15vw, 32px); font-variant-numeric: tabular-nums; }
+    .pill.dw .dw-lbl { font-size: clamp(11.5px, 10px + 0.28vw, 14px); font-weight: 600; letter-spacing: 0; color: var(--muted); margin-top: 2px; }
     .dw-front, .dw-tray { transition: transform 260ms cubic-bezier(0.34, 1.4, 0.64, 1); }
     .pill.dw .dw-glint { transform-box: fill-box; transform-origin: center; }
     .pill.dw.peek .dw-front { animation: dwPeek 480ms cubic-bezier(0.34, 1.4, 0.64, 1); }
@@ -377,31 +400,37 @@
 
     .grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      justify-content: start;
+      gap: clamp(8px, 1.5vw, 14px);
     }
     .tile {
       position: relative;
       display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      justify-self: start;
+      gap: 4px;
       text-align: left;
-      min-height: 44px;
-      padding: 8px 10px 8px 12px;
+      width: 100%;
+      max-width: 150px;
+      min-width: 0;
+      min-height: 0;
+      aspect-ratio: 1 / 1;
+      padding: 7px 7px 8px;
       background: var(--paper);
       border: 0;
-      border-radius: 12px;
+      border-radius: 14px;
       box-shadow: var(--shadow-soft);
+      overflow: hidden;
       transition: transform var(--press), box-shadow 180ms ease;
     }
-    .tile.has-cat { padding-left: 14px; }
     .tile .cat-bar {
       position: absolute;
-      left: 0; top: 8px; bottom: 8px;
-      width: 3px;
-      border-radius: 0 3px 3px 0;
+      left: 8px; right: 8px; top: 0; bottom: auto;
+      width: auto; height: 3px;
+      border-radius: 0 0 3px 3px;
       background: var(--cat, #8A8680);
     }
     .tile.has-cat {
@@ -411,50 +440,94 @@
       box-shadow: var(--shadow-soft), inset 0 0 0 1.5px var(--accent);
     }
     .tile:active { transform: scale(0.975); }
-    .tile-photo {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      object-fit: cover;
-      flex: 0 0 auto;
-      background: var(--ctrl);
+    .tile-photo, .tile-initial {
+      display: flex;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      border-radius: 10px;
     }
-    .tile.has-photo { gap: 8px; }
+    .tile-photo { object-fit: cover; background: var(--ctrl); }
+    .tile-initial {
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(18px, 1.1vw + 12px, 28px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--cat, var(--accent-fg));
+      background: color-mix(in srgb, var(--cat, var(--ink)) 14%, var(--paper));
+    }
     .tile-name {
-      flex: 1;
+      flex: 0 0 auto;
       min-width: 0;
-      font-size: 13px;
-      font-weight: 600;
+      max-width: 100%;
+      font-size: clamp(11px, 0.35vw + 10px, 14px);
+      font-weight: 650;
       letter-spacing: -0.02em;
-      line-height: 1.25;
+      line-height: 1.2;
+      max-height: 2.4em;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      overflow-wrap: break-word;
+      word-break: normal;
     }
     .tile-meta {
-      display: flex;
-      align-items: baseline;
-      justify-content: flex-end;
-      flex: 0 1 auto;
-      max-width: 48%;
-      gap: 8px;
+      display: block;
+      min-width: 0;
+      max-width: 100%;
       margin-top: 0;
     }
     .price {
-      font-size: 14px;
+      display: block;
+      max-width: 100%;
+      font-size: clamp(10px, 0.25vw + 9.5px, 13px);
       font-weight: 700;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
       white-space: normal;
-      text-align: right;
+      overflow-wrap: break-word;
+      word-break: normal;
+      text-align: left;
       line-height: 1.2;
     }
     .price-unit {
-      font-size: 11px;
+      font-size: 1em;
       font-weight: 550;
       letter-spacing: 0;
       color: var(--muted);
+      white-space: nowrap;
+    }
+    .stock-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--paper) 90%, transparent);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .stock-badge.low { color: var(--warn); }
+    .tile .qty-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      min-width: 20px;
+      height: 20px;
+      margin: 0;
+      font-size: 11px;
+      z-index: 2;
     }
     .price.no-price, .row-amt.no-price {
       color: var(--muted);
@@ -501,6 +574,13 @@
     .sec-label.later { margin-top: 22px; }
 
     .list { display: flex; flex-direction: column; gap: 8px; }
+    #pageProducts .list, #pageUtang .list, #pageToday .list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 400px));
+      justify-content: start;
+      align-items: start;
+      gap: clamp(8px, 1.2vw, 14px);
+    }
     .row {
       display: flex;
       align-items: center;
@@ -545,8 +625,8 @@
 
     .stats {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
+      gap: clamp(8px, 1vw, 14px);
       margin-top: 16px;
     }
     .stat {
@@ -763,6 +843,8 @@
     .overlay.show { opacity: 1; pointer-events: auto; }
     .sheet {
       position: absolute; left: 0; right: 0; bottom: 0;
+      width: min(520px, 100%);
+      margin-inline: auto;
       background: var(--raised);
       border-radius: 22px 22px 0 0;
       padding: 8px 24px calc(24px + var(--safe-b));
@@ -1223,7 +1305,7 @@
       .cat-chip { min-height: 40px; padding: 0 14px 0 12px; font-size: 13px; }
       .page { padding-left: 20px; padding-right: 20px; }
       .sell-layout #pageSell { padding-left: 20px; padding-right: 20px; }
-      .grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .top { align-items: center; }
       .nav button { min-height: 52px; }
       .stepper button { width: 44px; height: 44px; }
       .ticket { max-height: 58%; height: 58%; }
@@ -1280,7 +1362,6 @@
       .ticket-foot .total-row strong { font-size: 34px; letter-spacing: -0.045em; }
       .ticket .btn-row .btn { min-height: 52px; font-size: 16px; }
       .stepper button { width: 48px; height: 48px; }
-      .grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
       .top-row .search-wrap {
         flex: 0 0 42%;
         width: 42%;
@@ -1289,7 +1370,6 @@
     }
 
     @media (min-width: 1280px) {
-      .grid { grid-template-columns: repeat(2, 1fr); }
       #appBody:has(#sellLayout:not(.hidden)):has(#ticket:not([hidden])) {
         grid-template-columns: minmax(0, 40%) minmax(0, 60%);
       }
@@ -1317,7 +1397,11 @@
     .photo-btn:active { background: var(--ctrl); }
     .photo-btn:disabled { color: var(--placeholder); }
 
-    .cash-screen { display: flex; flex-direction: column; min-height: 0; }
+    .cash-screen {
+      display: flex; flex-direction: column; min-height: 0;
+      container-type: inline-size;
+      --piece: clamp(64px, calc((100cqi - 16px) / 4.3), 96px);
+    }
     .cash-total { display: flex; align-items: baseline; justify-content: space-between; padding: 2px 2px 0; }
     .cash-total .lbl, .cc-row .lbl, .change .lbl { font-size: 13px; font-weight: 600; color: var(--muted); }
     .cash-total .num { font-size: 34px; font-weight: 700; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -1333,35 +1417,39 @@
     .vtoggle button { flex: 1; height: 36px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); }
     .vtoggle button.on { color: var(--ink); background: var(--paper); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
     html[data-theme="dark"] .vtoggle button.on { background: var(--raised); }
-    .exact-row { display: flex; gap: 8px; margin-top: 8px; }
+    .exact-row { display: flex; gap: 8px; margin-top: 8px; align-items: stretch; }
     .exact-btn {
-      flex: 1 1 auto; min-width: 0; height: 42px; border-radius: 14px; background: var(--paper);
+      flex: 1 1 auto; min-width: 0; height: var(--piece); border-radius: 14px; background: var(--paper);
       box-shadow: var(--shadow-soft); display: flex; align-items: center; justify-content: space-between;
       padding: 0 16px; font-size: 16px; font-weight: 650; letter-spacing: -0.02em; color: var(--accent-fg);
     }
     .exact-btn span { font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .exact-btn.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+    .exact-btn.on { background: var(--accent-soft); }
     .exact-btn:active, .clear-btn:active { transform: scale(0.98); }
     .clear-btn {
-      flex: 0 0 auto; width: 86px; height: 42px; border-radius: 14px; background: var(--paper);
+      flex: 0 0 auto; width: 86px; height: var(--piece); border-radius: 14px; background: var(--paper);
       box-shadow: var(--shadow-soft); font-size: 15px; font-weight: 600; color: var(--ink);
     }
     .clear-btn:disabled { opacity: 0.45; }
-    .bills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 10px 0 0; align-items: center; }
-    .bill {
-      position: relative; display: block; width: 100%; max-height: 64px; aspect-ratio: var(--ar, 2.3); padding: 0; border-radius: 5px;
-      background: transparent; overflow: visible;
-      box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 3px 8px rgba(0, 0, 0, 0.12);
-      transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 300ms ease;
+    .bills { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 12px 0 0; align-items: stretch; }
+    .bill, .coin {
+      position: relative; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+      overflow: visible;
+      transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .bill img.art, .coin img.art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-    .bill.on { z-index: 2; transform: translateY(-2px) scale(1.08); box-shadow: 0 0 0 2.5px var(--accent-fg), 0 14px 24px rgba(0, 0, 0, 0.26); }
-    .coins { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 10px; padding: 6px 2px 0; min-height: 68px; }
-    .coin {
-      position: relative; width: var(--d); height: var(--d); padding: 0; border-radius: 50%; flex: 0 0 auto;
-      transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 300ms ease;
+    .bill { display: block; width: 100%; height: var(--piece); }
+    .bill img.art, .coin img.art {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain;
+      pointer-events: none; user-select: none; -webkit-user-drag: none;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
     }
-    .coin.on { z-index: 2; transform: translateY(-2px) scale(1.12); box-shadow: 0 0 0 2.5px var(--accent-fg), 0 10px 18px rgba(0, 0, 0, 0.22); }
+    .bill.on, .coin.on { z-index: 2; transform: translateY(-2px) scale(1.08); box-shadow: none; }
+    .bill.on img.art, .coin.on img.art { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.28)); }
+    .coins {
+      display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; align-items: center;
+      margin-top: 14px; padding: 4px 0 0; min-height: 0;
+    }
+    .coin { width: calc(var(--piece) * 0.82); height: calc(var(--piece) * 0.82); }
     .cnt {
       position: absolute; z-index: 4; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px 0 3px;
       border-radius: 999px; background: rgba(14, 52, 40, 0.94); color: #fff; font-size: 13px; font-weight: 700;
@@ -1385,6 +1473,7 @@
     .key .ico { width: 24px; height: 24px; }
     .sheet.cash-open {
       display: flex; flex-direction: column; overflow: hidden;
+      width: min(440px, 100%);
       max-height: calc(100% - 8px);
       padding-bottom: calc(10px + var(--safe-b));
     }
@@ -1571,7 +1660,7 @@
     <div class="top-row" id="topRow">
     <header class="top">
       <div class="top-text">
-        <h1 class="store" id="topTitle">Utang Tracker</h1>
+        <h1 class="store" id="topTitle"><span class="store-name" id="storeName">Utang Tracker</span></h1>
         <div class="eyebrow" id="topEyebrow">Today</div>
       </div>
       <button class="pill" id="topPill" type="button">Store</button>
@@ -2280,11 +2369,18 @@
       const attr = priced ? `data-add="${p.id}"` : `data-set-price="${p.id}"`;
       const unit = productUnit(p);
       const priceLabel = priced ? (peso(p.price) + ` <span class="price-unit">/ ${escapeHtml(unit)}</span>`) : "No price";
-      const label = nameHtml || escapeHtml(displayName(p.name, unit));
+      const rawName = displayName(p.name, unit);
+      const label = nameHtml || escapeHtml(rawName);
+      const initial = escapeHtml((rawName.trim().charAt(0) || "?").toUpperCase());
       const photo = photoUrls[p.id];
+      const stockBadge = p.stock == null ? "" : `<span class="stock-badge${low || p.stock === 0 ? " low" : ""}" aria-label="${p.stock === 0 ? "Out" : p.stock + " left"}">${p.stock === 0 ? "0" : p.stock}</span>`;
+      const visual = photo
+        ? `<img class="tile-photo" src="${escapeHtml(photo)}" alt="" />`
+        : `<span class="tile-initial" aria-hidden="true">${initial}</span>`;
       return `<button class="tile${qty ? " in-cart" : ""}${cat ? " has-cat" : ""}${photo ? " has-photo" : ""}" type="button" ${attr} style="${tileStyle(p)}">
         ${cat ? `<span class="cat-bar"></span>` : ""}
-        ${photo ? `<img class="tile-photo" src="${escapeHtml(photo)}" alt="" />` : ""}
+        ${stockBadge}
+        ${visual}
         <div class="tile-name">${qty ? `<span class="qty-badge" data-dec="${p.id}">${qty}</span>` : ""}${label}</div>
         <div class="tile-meta"><div class="price${priced ? "" : " no-price"}">${priceLabel}</div></div>
       </button>`;
@@ -2899,7 +2995,7 @@
         today: ["Summary", "Today"]
       };
       $("topEyebrow").textContent = titles[tab][0];
-      $("topTitle").textContent = titles[tab][1];
+      $("storeName").textContent = titles[tab][1];
       const st = todayStats();
       const pill = $("topPill");
       const showDrawer = tab === "sell" || tab === "utang";
@@ -3319,12 +3415,12 @@
       const bills = [20, 50, 100, 200, 500, 1000].map((den) => {
         const k = "b" + den;
         const count = cashPieces[k] || 0;
-        return `<button type="button" class="bill${count ? " on" : ""}" style="--ar:${(BILL_AR[den] || 2.3).toFixed(3)}" data-piece="${k}" aria-label="Add a ${den} peso bill"><img class="art" src="img/bill${den}.png" alt="" draggable="false">${cntHtml(k, count)}</button>`;
+        return `<button type="button" class="bill${count ? " on" : ""}" data-piece="${k}" aria-label="Add a ${den} peso bill"><img class="art" src="img/bill${den}.png" alt="" draggable="false">${cntHtml(k, count)}</button>`;
       }).join("");
-      const coins = [[20, 62], [10, 58], [5, 54], [1, 50]].map(([den, d]) => {
+      const coins = [20, 10, 5, 1].map((den) => {
         const k = "c" + den;
         const count = cashPieces[k] || 0;
-        return `<button type="button" class="coin${count ? " on" : ""}" style="--d:${d}px" data-piece="${k}" aria-label="Add a ${den} peso coin"><img class="art" src="img/coin${den}.png" alt="" draggable="false">${cntHtml(k, count)}</button>`;
+        return `<button type="button" class="coin${count ? " on" : ""}" data-piece="${k}" aria-label="Add a ${den} peso coin"><img class="art" src="img/coin${den}.png" alt="" draggable="false">${cntHtml(k, count)}</button>`;
       }).join("");
       const pad = ["1","2","3","4","5","6","7","8","9","00","0"].map((k) => `<button type="button" class="key" data-key="${k}">${k}</button>`).join("")
         + `<button type="button" class="key" data-key="del" aria-label="Delete">${icon("del")}</button>`;
@@ -4075,8 +4171,13 @@
       products = [
         row("rice-mix", "Rice mix", "rice", 567, 400, 12, "piece"),
         row("coke", "Coke 8oz", "drinks", 20, 14, 18, "piece"),
-        row("piattos", "Piattos", "snacks", 12, 8, 9, "piece"),
-        row("tuna", "Century Tuna", "canned", 32, 24, 6, "can")
+        row("piattos", "Piattos", "snacks", 12, 8, 3, "piece"),
+        row("tuna", "Century Tuna", "canned", 45, 32, 11, "can"),
+        row("sardines", "Mega Sardines", "canned", 28, 20, 16, "can"),
+        row("c2", "C2 230ml", "drinks", 18, 12, 9, "bottle"),
+        row("lucky", "Lucky Me", "snacks", 15, 10, 24, "piece"),
+        row("nescafe", "Nescafe", "drinks", 12, 8, 4, "sachet"),
+        row("jig", "Unilever Nutri-Jig", "snacks", 2400, 1800, 2, "sack")
       ];
       customers = [];
       sales = [];
